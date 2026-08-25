@@ -1,0 +1,200 @@
+{
+  "app_name": "ForgeOS Fabrication Manager",
+  "personality": "1 iOS-Native Clean",
+  "personality_one_liner": "Precision metal fabrication and workflow management with calm stone surfaces, sharp steel accents, and zero pricing on vendor screens.",
+  "color": {
+    "surface": "#F9F8F6",
+    "onSurface": "#1C1C1E",
+    "surfaceSecondary": "#FFFFFF",
+    "onSurfaceSecondary": "#1C1C1E",
+    "surfaceTertiary": "#EFECE6",
+    "onSurfaceTertiary": "#48484A",
+    "surfaceInverse": "#1C1C1E",
+    "onSurfaceInverse": "#F9F8F6",
+    "brand": "#3A4D39",
+    "brandPrimary": "#3A4D39",
+    "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#4F6F52",
+    "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#D8E2DC",
+    "onBrandTertiary": "#2C3E2D",
+    "success": "#388E3C",
+    "onSuccess": "#FFFFFF",
+    "warning": "#F57C00",
+    "onWarning": "#FFFFFF",
+    "error": "#D32F2F",
+    "onError": "#FFFFFF",
+    "info": "#0288D1",
+    "onInfo": "#FFFFFF",
+    "border": "#E5E2DA",
+    "borderStrong": "#C2BDB2",
+    "divider": "#EFECE6",
+    "pressed": "rgba(0, 0, 0, 0.05)",
+    "disabled": "rgba(0, 0, 0, 0.38)",
+    "focused": "#3A4D39"
+  },
+  "typography": {
+    "displayFontFamily": "Satoshi",
+    "textFontFamily": "Geist",
+    "scale": {
+      "sm": 12,
+      "base": 14,
+      "lg": 16,
+      "xl": 20,
+      "2xl": 24
+    }
+  },
+  "spacing": {
+    "rule": "Generous iOS vertical rhythm with touch-friendly 56pt rows and 44pt minimum touch targets.",
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "2xl": 32,
+    "3xl": 48
+  },
+  "radius_tokens": {
+    "sm": 6,
+    "md": 12,
+    "lg": 20,
+    "pill": 999
+  },
+  "shadow_tier": "1",
+  "navigation": "bottom_tabs",
+  "icon_set": "Phosphor",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": [
+      "Use frosted glass on sticky headers and floating bottom action bars over scrolling content",
+      "Ensure translucent tinted base under glass for crisp readability"
+    ],
+    "dont's": [
+      "Never apply blur to form inputs or body text regions",
+      "Never stack more than 2 blur surfaces on one screen"
+    ]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    {
+      "name": "RoleSelection",
+      "purpose": "Select working context (Customer Marketplace vs. Vendor Workshop Floor) and toggle app language.",
+      "states": {
+        "loading": "Centered minimalist spinner with stone backdrop",
+        "empty": "No previous sessions found. Tap to select role.",
+        "error": "Failed to load preferences. Retry."
+      },
+      "layout": "Full screen centered brand logo mark, dual role selection cards with tactile selection state, language toggle pill in top right corner."
+    },
+    {
+      "name": "CustomerOnboarding",
+      "purpose": "Industry verification and account approval status for custom fabrication clients.",
+      "states": {
+        "loading": "Skeleton profile loader",
+        "empty": "No verification documents submitted.",
+        "error": "Connection error during approval check. Retry."
+      },
+      "layout": "Progress status banner, vertical requirement checklist with verification checkmarks, review ETA badge."
+    },
+    {
+      "name": "CatalogBrowsing",
+      "purpose": "Explore custom metal designs, architectural railings, spiral stairs, and structural facades.",
+      "states": {
+        "loading": "Bento grid skeleton loader",
+        "empty": "No fabrication designs matched your filter. Reset search.",
+        "error": "Unable to fetch catalog. Check connection and retry."
+      },
+      "layout": "Top sticky search header with category filter pills, 2-column image card grid with real PNG thumbnails and pricing previews."
+    },
+    {
+      "name": "DesignCustomization",
+      "purpose": "Configure exact dimensions, material finishes, and gauge thickness with live pricing calculation.",
+      "states": {
+        "loading": "Loading 3D mesh preview skeleton",
+        "empty": "Select a material grade to begin custom calculation.",
+        "error": "Pricing calculator offline. Standard estimates applied."
+      },
+      "layout": "Hero visual canvas at top, accordion parameter selectors for material grade and gauge, sticky bottom pricing summary and checkout CTA."
+    },
+    {
+      "name": "CustomerCheckout",
+      "purpose": "Customer details input and secure token payment step placeholder.",
+      "states": {
+        "loading": "Processing secure payment token...",
+        "empty": "Delivery address required.",
+        "error": "Payment token declined. Verify details."
+      },
+      "layout": "Single column form with address fields, secure token payment method card, sticky bottom Pay & Place Order CTA."
+    },
+    {
+      "name": "CustomerOrderTracking",
+      "purpose": "Track live fabrication milestones, production photos, and digital receipts.",
+      "states": {
+        "loading": "Loading order timeline...",
+        "empty": "No active orders found. Browse catalog to start a project.",
+        "error": "Could not sync order updates. Tap to refresh."
+      },
+      "layout": "Active order status card at top, vertical milestone timeline with progress indicators, receipt download row."
+    },
+    {
+      "name": "VendorOnboarding",
+      "purpose": "Workshop certification and skill approval state for fabrication partners.",
+      "states": {
+        "loading": "Verifying workshop credentials...",
+        "empty": "No workshop machines listed.",
+        "error": "Verification service timeout. Retry."
+      },
+      "layout": "Certification status badge, machine capacity checklist, pending admin review notice."
+    },
+    {
+      "name": "AssignedJobsList",
+      "purpose": "List of active fabrication jobs assigned to the vendor workshop floor (Strictly NO pricing or payment info).",
+      "states": {
+        "loading": "Loading floor job queue...",
+        "empty": "All caught up! No active jobs assigned to your queue.",
+        "error": "Queue sync failed. Tap to retry."
+      },
+      "layout": "Top status filter tabs (All, Pending, In Progress, Completed), vertical job cards showing material type, deadline, and assigned machine without any monetary values."
+    },
+    {
+      "name": "JobDetailWorkflow",
+      "purpose": "Execute price-free job workflow: Accept, Decline, Start, Complete with photo upload.",
+      "states": {
+        "loading": "Loading job specifications...",
+        "empty": "Job details unavailable.",
+        "error": "Failed to load specifications. Retry."
+      },
+      "layout": "Detailed engineering spec sheet, material requirements list, completion photo upload placeholder, and bottom primary action bar (Accept / Start / Complete Job)."
+    }
+  ],
+  "images": {
+    "catalog_hero": {
+      "url": "https://images.unsplash.com/photo-1775564578339-098d727ff924?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHwxfHxhcmNoaXRlY3R1cmFsJTIwbWV0YWwlMjBmYWJyaWNhdGlvbiUyMG1vZGVybiUyMGludGVyaW9yJTIwZGVzaWdufGVufDB8fHx8MTc4NzY4MjE2M3ww&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1775564578339-098d727ff924?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzJ8MHwxfHNlYXJjaHwxfHxhcmNoaXRlY3R1cmFsJTIwbWV0YWwlMjBmYWJyaWNhdGlvbiUyMG1vZGVybiUyMGludGVyaW9yJTIwZGVzaWdufGVufDB8fHx8MTc4NzY4MjE2M3ww&ixlib=rb-4.1.0&q=85",
+      "alt": "Modern architectural metalwork"
+    },
+    "workshop_banner": {
+      "url": "https://images.unsplash.com/photo-1734888369502-3e01d4c0a46e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzF8MHwxfHNlYXJjaHwzfHxjdXN0b20lMjBzdGVlbCUyMGZhYnJpY2F0aW9uJTIwd29ya3Nob3AlMjBjcmFmdHxlbnwwfHx8fDE3ODc2ODIxNjN8MA&ixlib=rb-4.1.0&q=85",
+      "dark": "https://images.unsplash.com/photo-1734888369502-3e01d4c0a46e?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzF8MHwxfHNlYXJjaHwzfHxjdXN0b20lMjBzdGVlbCUyMGZhYnJpY2F0aW9uJTIwd29ya3Nob3AlMjBjcmFmdHxlbnwwfHx8fDE3ODc2ODIxNjN8MA&ixlib=rb-4.1.0&q=85",
+      "alt": "Custom steel fabrication workshop craft"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly enforce the brief's rule: Vendor screens (AssignedJobsList, JobDetailWorkflow, VendorOnboarding) must NEVER show pricing, token costs, or payment information.",
+    "Implement RoleSelection as the entry point allowing the user to switch between Customer (E-commerce + Custom Booking + Payment) and Vendor (Workshop Floor + Assigned Jobs + Completion Photo Upload).",
+    "Include language toggle (EN/ES/AR) accessible from header controls.",
+    "Use iOS-Native Clean personality with warm sand/bone-white base (#F9F8F6), forest green brand primary (#3A4D39), and Satoshi/Geist typography.",
+    "Ensure all primary CTAs are sticky at the bottom with safe-area clearance and blur backgrounds over scrolling content."
+  ]
+}
