@@ -1,0 +1,49 @@
+{
+  "summary": "ForgeOS Admin console iteration_3 fully tested. Backend: 24/24 new admin pytest cases passed for /api/admin/verify (5840 -> 200 ok:true, wrong -> 401), /api/admin/stats (all required fields + breakdown map, vendors>=3, catalog>=6), Vendors CRUD (list seed 3, create/patch/status toggle/delete, delete unassigns any assigned orders confirmed via GET, 400 on empty PATCH, 404 handling), Catalog CRUD (POST auto-computes rate string, PATCH rate_value refreshes rate to '\u20b9 275 / sq.ft', DELETE + verify absence, 400/404 edges), Orders assign (valid vendor -> vendor_id/vendor_name/status='Assigned'; unknown vendor -> 404; unknown order -> 404) and PATCH /api/orders/{id}/status accepts any OrderStatus incl. Booked. /api/customers returns aggregated list sorted newest first with orders count matching /api/orders. Regression pytest 10/11 pass \u2014 the single failure (test_jobs_include_seed expects >=2 jobs) is a stale-seed side-effect from iteration_2 (both original sample jobs were progressed to Out for Delivery) and NOT a code bug; /api/jobs still returns valid list (1 Assigned job created by admin assign flow). Frontend (desktop 1280x900, admin is web-only): PIN gate rejects 0000 with 'Wrong PIN' toast, accepts 5840 and mounts admin-shell. Dashboard: all 8 KPI cards + status breakdown render (Total 7, Revenue \u20b91,28,287). Orders: 7 rows, search filters, chip 'Booked' -> 4 rows, Assign modal listed active vendors, clicking Sunrise Metal Works updated row to 'Assigned' with vendor name; Status modal moved order to In Progress and reflected in row. Vendors: card count 3->4 after add TEST_UI_Vendor, toggle changed pill to inactive/Paused, delete removed card. Catalog: card UI99 added then deleted. Customers: 6 aggregated rows, 'TEST' search filtered to 4. Lock console returned to PIN gate cleanly. Deprecated Expo/RN warnings still present from iteration_2 (shadow* props, useNativeDriver on Web, props.pointerEvents on Toast).",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "PATCH /api/orders/{id}/status", "issue": "Accepts any OrderStatus including 'Booked' with no forward-only guard; admin can walk an order backwards. Same behavior as /jobs endpoint."},
+      {"endpoint": "/api/admin/*, /api/vendors, /api/catalog (POST/PATCH/DELETE), /api/orders/{id}/assign|status, /api/customers", "issue": "No server-side auth. The admin PIN is only enforced on the client; any anonymous caller can hit these endpoints directly (verified accessible without any header). Consider a signed session cookie or short-lived token issued by /api/admin/verify."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "Toast (Animated.View)", "issue": "useNativeDriver:true triggers Web warning 'Animated: useNativeDriver is not supported ... Falling back to JS-based animation.' Set useNativeDriver:false (or Platform.OS==='web'?false:true). Reference: /app/frontend/app/index.tsx and /app/frontend/src/admin/ui.tsx (AdminToast)."},
+      {"component": "Toast (Animated.View)", "issue": "'props.pointerEvents is deprecated. Use style.pointerEvents' warning. Move pointerEvents='none' into style prop. Reference: /app/frontend/app/index.tsx and /app/frontend/src/admin/ui.tsx."},
+      {"component": "styles.toast", "issue": "'shadow*' style props deprecated on Web. Replace shadowColor/shadowOffset/shadowOpacity/shadowRadius with boxShadow. Reference: /app/frontend/app/index.tsx:1043 and admin cardStyles in /app/frontend/src/admin/ui.tsx."}
+    ]
+  },
+  "test_report_links": [
+    "/app/backend/tests/test_admin_api.py",
+    "/app/backend/tests/test_forgeos_api.py",
+    "/app/backend/tests/conftest.py",
+    "/app/test_reports/pytest/pytest_admin_results.xml",
+    "/app/test_reports/screens/admin_dashboard.jpeg",
+    "/app/test_reports/screens/admin_signedout.jpeg"
+  ],
+  "action_items": [
+    "Add server-side enforcement for admin endpoints (issue a session token from /api/admin/verify and require it in a header/cookie on vendors/catalog CRUD, orders assign/status, customers, admin/stats). Currently the PIN check is client-only.",
+    "Enforce forward-only status transitions on PATCH /api/orders/{id}/status (and /api/jobs/{id}/status) to prevent moving an order back to Booked from Assigned/In Progress.",
+    "Migrate remaining shadow*/useNativeDriver/props.pointerEvents usages to boxShadow / Platform-conditional / style.pointerEvents (also applies to AdminToast).",
+    "Consider re-seeding /api/orders (or adding an admin 'reset demo data' endpoint) so /api/jobs continues to return >=2 sample jobs for demos after successive testing rounds."
+  ],
+  "critical_code_review_comments": [
+    "Admin endpoints have no server-side authorization; PIN gate is easily bypassed by any HTTP client. Add token/session-based guard middleware.",
+    "next_order_number still uses count_documents; if orders are ever deleted, generated order_numbers can collide. Prefer an atomic counter document ($inc).",
+    "server.py total_amount / token_amount are trusted from the client; consider server-side recompute using catalog.rate_value * height * width * qty * 1.18 for revenue integrity.",
+    "PATCH /api/vendors/{id} with empty body returns 400 (good), but PATCH /api/catalog/{id} with only rate_value skips the 'no fields' branch correctly \u2014 both endpoints consistent, keep it that way.",
+    "/api/customers returns Customer with last_order_at typed as Optional[str], but sort key uses '' fallback which is fine; however response_model=List[Customer] will silently coerce datetime->str only because we already stringify in loop \u2014 keep explicit isinstance check."
+  ],
+  "updated_files": [
+    "/app/backend/tests/test_admin_api.py (created)"
+  ],
+  "success_rate": {"backend": "100% (24/24 admin tests; regression 10/11 with stale-seed fail unrelated to code)", "frontend": "100% (all admin flows verified)"},
+  "seed_data_creation": "Tests created and cleaned up: TEST_Anvil Co & TEST_Ephemeral vendors (deleted), TEST99/UI99 catalog items (deleted), extra TEST_ orders (TEST_Ram, TEST_DelChain, TEST_AssignFlow, TEST_UI_Vendor via UI flow). Admin UI test also left DSN-2026-0048 currently in status 'In Progress' assigned to Sunrise Metal Works.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Admin console is web-only at /admin (Expo Web). PIN=5840. Backend admin routes have NO server-side auth check yet \u2014 hitting /api/admin/stats, /api/vendors, /api/catalog CRUD, /api/orders/{id}/assign|status, /api/customers directly still works without any token. If main agent adds token/session guard, all admin pytest calls in /app/backend/tests/test_admin_api.py will need to be updated to first POST /api/admin/verify and thread the returned token into subsequent requests. Existing regression fail (test_jobs_include_seed) is data-only; drop DB or re-seed to restore. All UI testIDs verified: admin-shell, admin-pin-gate, admin-pin-input/submit, admin-signout, admin-nav-<key>, kpi-<label>, status-breakdown, orders-page, orders-search-input, orders-chip-<status>, orders-row-<order#>, orders-assign-btn-<order#>, orders-status-btn-<order#>, orders-assign-modal, orders-assign-vendor-<vendor_id>, orders-status-modal, orders-status-option-<status>, vendors-page, vendors-new-button, vendor-card-<id>, vendor-edit/toggle/delete-<id>, vendors-modal, vendor-form-*, catalog-page, catalog-new-button, catalog-card-<design_no>, catalog-edit/delete-<design_no>, catalog-modal, catalog-form-*, customers-page, customers-search-input, customers-row-<phone>."
+}
