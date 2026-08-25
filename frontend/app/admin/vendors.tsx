@@ -253,7 +253,7 @@ export default function VendorsPage() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 20 },
-  card: { width: 340, padding: 20, flexGrow: 1, flexBasis: "30%" },
+  card: { minWidth: 260, padding: 20, flexGrow: 1, flexBasis: "30%" },
   cardHead: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: { width: 44, height: 44, borderRadius: 14, backgroundColor: A.greenSoft, alignItems: "center", justifyContent: "center" },
   name: { fontSize: 15, fontWeight: "800", color: A.ink },

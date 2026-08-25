@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 /* eslint-disable react/no-unescaped-entities */
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { A, API_BASE, AdminIcon, AdminModal, btnStyles, cardStyles, showAdminToast } from "@/src/admin/ui";
 
@@ -148,6 +148,7 @@ export default function OrdersPage() {
         </View>
       </View>
 
+      <ScrollView horizontal showsHorizontalScrollIndicator style={styles.tableScroll} contentContainerStyle={styles.tableScrollInner}>
       <View style={[cardStyles.panel, styles.tableWrap]}>
         <View style={[styles.row, styles.head]}>
           <Text style={[styles.cell, styles.colOrder, styles.headText]}>Order</Text>
@@ -220,6 +221,7 @@ export default function OrdersPage() {
           })
         )}
       </View>
+      </ScrollView>
 
       <AdminModal
         visible={!!assignFor}
@@ -317,7 +319,9 @@ const styles = StyleSheet.create({
   chipText: { fontSize: 12, fontWeight: "700", color: A.muted },
   chipTextActive: { color: "#fff" },
 
-  tableWrap: { overflow: "hidden" as any },
+  tableScroll: { marginTop: 0 },
+  tableScrollInner: { minWidth: "100%" as any },
+  tableWrap: { overflow: "hidden" as any, minWidth: 1060 },
   row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 14, borderBottomWidth: 1, borderBottomColor: A.line, minHeight: 62 },
   head: { backgroundColor: A.soft, minHeight: 44 },
   headText: { fontSize: 11, fontWeight: "800", color: A.muted, textTransform: "uppercase", letterSpacing: 0.4 },

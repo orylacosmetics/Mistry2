@@ -8,6 +8,7 @@ import {
   Text,
   TextInput,
   View,
+  useWindowDimensions,
 } from "react-native";
 
 import { A, API_BASE, AdminIcon, AdminToast, PIN_KEY, btnStyles, showAdminToast } from "@/src/admin/ui";
@@ -85,6 +86,8 @@ export default function AdminLayout() {
   const [ok, setOk] = useState<boolean | null>(null);
   const router = useRouter();
   const pathname = usePathname();
+  const { width } = useWindowDimensions();
+  const narrow = width < 900;
 
   useEffect(() => {
     (async () => {
@@ -116,6 +119,55 @@ export default function AdminLayout() {
   }
 
   const current = NAV.find((n) => (n.path === "/admin" ? pathname === "/admin" : pathname.startsWith(n.path))) || NAV[0];
+
+  if (narrow) {
+    return (
+      <View style={styles.rootNarrow} testID="admin-shell">
+        <View style={styles.topStrip}>
+          <View style={styles.brandRowNarrow}>
+            <View style={styles.brandMark}><AdminIcon name="construct" size={18} color="#fff" /></View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.brandTitle}>ForgeOS</Text>
+              <Text style={styles.brandSub}>Admin console</Text>
+            </View>
+            <Pressable onPress={signOut} style={styles.lockNarrow} testID="admin-signout">
+              <AdminIcon name="lock-closed-outline" size={16} color={A.muted} />
+              <Text style={styles.signOutText}>Lock</Text>
+            </Pressable>
+          </View>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tabScroller}>
+            {NAV.map((n) => {
+              const active = current.key === n.key;
+              return (
+                <Pressable
+                  key={n.key}
+                  onPress={() => router.push(n.path as any)}
+                  style={[styles.navPill, active && styles.navPillActive]}
+                  testID={`admin-nav-${n.key}`}
+                >
+                  <AdminIcon name={n.icon as any} size={15} color={active ? "#fff" : A.muted} />
+                  <Text style={[styles.navPillText, active && styles.navPillTextActive]}>{n.label}</Text>
+                </Pressable>
+              );
+            })}
+          </ScrollView>
+        </View>
+
+        <ScrollView style={styles.mainNarrow} contentContainerStyle={styles.mainInnerNarrow} testID={`admin-page-${current.key}`}>
+          <View style={styles.topBarNarrow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.crumb}>Admin · {current.label}</Text>
+              <Text style={styles.h1Narrow}>{current.label}</Text>
+            </View>
+            <View style={styles.avatar}><Text style={styles.avatarText}>AD</Text></View>
+          </View>
+          <Slot />
+        </ScrollView>
+
+        <AdminToast />
+      </View>
+    );
+  }
 
   return (
     <View style={styles.root} testID="admin-shell">
@@ -199,6 +251,38 @@ const pinStyles = StyleSheet.create({
 
 const styles = StyleSheet.create({
   root: { flex: 1, flexDirection: "row", backgroundColor: A.bg, minHeight: "100%" as any },
+  rootNarrow: { flex: 1, flexDirection: "column", backgroundColor: A.bg, minHeight: "100%" as any },
+  topStrip: {
+    backgroundColor: A.panel,
+    borderBottomWidth: 1,
+    borderBottomColor: A.line,
+    paddingHorizontal: 16,
+    paddingTop: 14,
+    paddingBottom: 10,
+    gap: 12,
+  },
+  brandRowNarrow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  lockNarrow: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 10, paddingVertical: 6, borderRadius: 10, backgroundColor: A.soft },
+  tabScroller: { gap: 8, paddingRight: 6 },
+  navPill: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingHorizontal: 12,
+    height: 34,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: A.line,
+    backgroundColor: A.panel,
+    flexShrink: 0,
+  },
+  navPillActive: { backgroundColor: A.green, borderColor: A.green },
+  navPillText: { color: A.muted, fontSize: 12, fontWeight: "700" },
+  navPillTextActive: { color: "#fff", fontWeight: "800" },
+  mainNarrow: { flex: 1, backgroundColor: A.bg },
+  mainInnerNarrow: { padding: 16, paddingBottom: 40 },
+  topBarNarrow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 16, gap: 12 },
+  h1Narrow: { fontSize: 22, color: A.ink, fontWeight: "800", letterSpacing: -0.4, marginTop: 4 },
   loading: { flex: 1, alignItems: "center", justifyContent: "center", backgroundColor: A.bg },
   side: {
     width: 240,

@@ -260,7 +260,7 @@ export default function CatalogPage() {
 
 const styles = StyleSheet.create({
   grid: { flexDirection: "row", flexWrap: "wrap", gap: 16, marginTop: 20 },
-  card: { width: 260, padding: 16, flexGrow: 1, flexBasis: "22%" },
+  card: { minWidth: 220, padding: 16, flexGrow: 1, flexBasis: "22%" },
   visual: {
     height: 130,
     borderRadius: 14,

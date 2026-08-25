@@ -106,7 +106,7 @@ export default function Dashboard() {
 
 const styles = StyleSheet.create({
   kpiGrid: { flexDirection: "row", flexWrap: "wrap", gap: 14, marginTop: 20, marginBottom: 24 },
-  kpi: { minWidth: 220, flexGrow: 1, flexBasis: "22%", padding: 18, flexDirection: "row", alignItems: "center", gap: 14 },
+  kpi: { minWidth: 150, flexGrow: 1, flexBasis: "45%", padding: 16, flexDirection: "row", alignItems: "center", gap: 12 },
   kpiIcon: { width: 44, height: 44, borderRadius: 12, alignItems: "center", justifyContent: "center" },
   kpiBody: { flex: 1 },
   kpiLabel: { fontSize: 12, color: A.muted, fontWeight: "600" },

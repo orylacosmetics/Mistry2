@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 
 import { A, API_BASE, AdminIcon, cardStyles, showAdminToast } from "@/src/admin/ui";
 
@@ -70,7 +70,8 @@ export default function CustomersPage() {
         />
       </View>
 
-      <View style={[cardStyles.panel, { overflow: "hidden" as any }]}>
+      <ScrollView horizontal showsHorizontalScrollIndicator contentContainerStyle={{ minWidth: "100%" as any }}>
+      <View style={[cardStyles.panel, { overflow: "hidden" as any, minWidth: 940 }]}>
         <View style={[styles.row, styles.head]}>
           <Text style={[styles.cell, styles.colName, styles.headText]}>Customer</Text>
           <Text style={[styles.cell, styles.colPhone, styles.headText]}>Phone</Text>
@@ -110,6 +111,7 @@ export default function CustomersPage() {
           ))
         )}
       </View>
+      </ScrollView>
     </View>
   );
 }
