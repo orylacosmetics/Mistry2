@@ -2,6 +2,8 @@ import { Slot, useRouter, usePathname } from "expo-router";
 import { useEffect, useState } from "react";
 import {
   ActivityIndicator,
+  Linking,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -100,6 +102,43 @@ export default function AdminLayout() {
     await storage.removeItem(PIN_KEY);
     setOk(false);
   };
+
+  // The admin console is a web experience. When someone opens /admin inside
+  // Expo Go (native), route them out gracefully instead of trying to render a
+  // desktop console in a phone shell.
+  if (Platform.OS !== "web") {
+    const webUrl = `${process.env.EXPO_PUBLIC_BACKEND_URL || ""}/admin`;
+    return (
+      <View style={styles.nativeWrap} testID="admin-native-notice">
+        <View style={styles.nativeCard}>
+          <View style={styles.brandMark}><AdminIcon name="desktop-outline" size={22} color="#fff" /></View>
+          <Text style={styles.nativeTitle}>Admin runs in a browser</Text>
+          <Text style={styles.nativeCopy}>
+            The Admin console is a web app. Open the link below on any phone or laptop browser and sign in with your PIN.
+          </Text>
+          <View style={styles.nativeUrlBox}>
+            <Text style={styles.nativeUrl} selectable>{webUrl}</Text>
+          </View>
+          <Pressable
+            onPress={() => Linking.openURL(webUrl)}
+            style={[btnStyles.primary, { alignSelf: "stretch" }]}
+            testID="admin-native-open-browser"
+          >
+            <AdminIcon name="open-outline" size={16} color="#fff" />
+            <Text style={btnStyles.primaryText}>Open in browser</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => router.replace("/")}
+            style={[btnStyles.ghost, { alignSelf: "stretch", marginTop: 10 }]}
+            testID="admin-native-back"
+          >
+            <AdminIcon name="arrow-back" size={16} color={A.ink} />
+            <Text style={btnStyles.ghostText}>Back to the mobile app</Text>
+          </Pressable>
+        </View>
+      </View>
+    );
+  }
 
   if (ok === null) {
     return (
@@ -311,4 +350,18 @@ const styles = StyleSheet.create({
   topRight: { flexDirection: "row", alignItems: "center", gap: 12 },
   avatar: { width: 40, height: 40, borderRadius: 20, backgroundColor: A.greenSoft, alignItems: "center", justifyContent: "center" },
   avatarText: { color: A.green, fontWeight: "800", fontSize: 12 },
+  nativeWrap: { flex: 1, backgroundColor: A.bg, alignItems: "center", justifyContent: "center", padding: 24 },
+  nativeCard: {
+    width: "100%" as any,
+    maxWidth: 400,
+    backgroundColor: A.panel,
+    borderRadius: 22,
+    padding: 24,
+    borderWidth: 1,
+    borderColor: A.line,
+  },
+  nativeTitle: { fontSize: 22, fontWeight: "800", color: A.ink, letterSpacing: -0.4, marginTop: 18 },
+  nativeCopy: { fontSize: 14, color: A.muted, lineHeight: 21, marginTop: 8, marginBottom: 18 },
+  nativeUrlBox: { backgroundColor: A.bg, borderRadius: 12, padding: 14, borderWidth: 1, borderColor: A.line, marginBottom: 18 },
+  nativeUrl: { color: A.green, fontSize: 13, fontWeight: "700" },
 });

@@ -1,0 +1,34 @@
+{
+  "summary": "Frontend-only verification of the Expo-Go native admin-crash fix + full web/mobile regressions. WEB DESKTOP (1400x900) at /admin: admin-pin-gate renders, PIN 5840 unlocks admin-shell, admin-sidebar is present, and nav to Orders/Vendors/Catalog/Customers all succeed (admin-page-* testIDs match); admin-native-notice is correctly absent on web. WEB MOBILE viewport (390x844) at /admin: admin-shell mounts with NO admin-sidebar, top-nav pills work, KPI cards render 2-up (kpi-total-orders visible), document.body.scrollWidth==window.innerWidth==390 (no horizontal page overflow), admin-native-notice absent. MOBILE APP ROOT '/' (390x844): app-root + role-hero-title render, role-select-mistry and role-select-vendor both tappable, tapping Mistry lands on mistry-home-scroll and the /api/catalog fetch returns 6 catalog cards -- confirms the /app/frontend/app/index.tsx flow is unaffected by the admin _layout change. NATIVE (Expo Go) branch cannot be executed from the web preview because Platform.OS === 'web' in this environment; verified by code review that /app/frontend/app/admin/_layout.tsx:109-141 early-returns for Platform.OS !== 'web' with testID='admin-native-notice', heading 'Admin runs in a browser', a selectable Text showing `${EXPO_PUBLIC_BACKEND_URL}/admin`, a Pressable testID='admin-native-open-browser' calling Linking.openURL(webUrl), and a Pressable testID='admin-native-back' calling router.replace('/'). EXPO_PUBLIC_BACKEND_URL is set in /app/frontend/.env so the composed URL will be https://app-sketch-lite.preview.emergentagent.com/admin. Fix is correctly gated before any PinGate/Slot rendering so nothing admin-shell renders natively -- crash path removed. No regressions found on web at either viewport, no regressions on the native-root '/' web preview.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [],
+    "react_native_issues": [
+      {"component": "styles (multiple)", "issue": "Web console still emits '\"shadow*\" style props are deprecated. Use \"boxShadow\".' during admin load. Carried over from iteration_3/4, not blocking. Reference: /app/frontend/src/admin/ui.tsx and /app/frontend/app/index.tsx:1043."}
+    ]
+  },
+  "test_report_links": [
+    "/app/test_reports/screens/web_mobile_admin.jpeg",
+    "/app/test_reports/screens/mobile_root_regression.jpeg"
+  ],
+  "action_items": [
+    "Manually smoke-test on a real device / Expo Go: open the app, tap into Admin from any deep link or direct /admin route. Expect the admin-native-notice card (not a crash), tap admin-native-open-browser to open the URL in the phone browser, tap admin-native-back to return to '/'. Cannot be reproduced in web preview because Platform.OS === 'web'.",
+    "Optional cleanup: migrate shadow*/useNativeDriver web warnings (non-blocking, pre-existing)."
+  ],
+  "critical_code_review_comments": [
+    "Platform.OS !== 'web' branch is placed AFTER hook calls (useState/useEffect/useRouter/usePathname/useWindowDimensions), so hook order is stable across renders — good.",
+    "webUrl composed as `${process.env.EXPO_PUBLIC_BACKEND_URL || ''}/admin`. Env is set in /app/frontend/.env so this resolves correctly at build time.",
+    "Text URL uses selectable so users can copy on native. Open-in-browser uses Linking.openURL which is the correct RN API for external URLs.",
+    "admin-native-back uses router.replace('/') (not push) — correct to avoid stacking history back into the admin route.",
+    "testIDs 'admin-native-notice', 'admin-native-open-browser', 'admin-native-back' all present and unique."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend-only request)", "frontend": "100% for web + web-mobile + native-root regression; native admin notice verified by code review only (cannot render Platform.OS !== 'web' inside a web preview)"},
+  "seed_data_creation": "None. Prior seed TEST_Mobile_Vendor from iteration_4 still present in DB (out of scope).",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Native Expo Go admin gate lives at /app/frontend/app/admin/_layout.tsx:109-141. Web preview always evaluates Platform.OS==='web' so the native notice cannot be visually tested from this container — it must be verified on a physical device via Expo Go. All web routes (/admin desktop, /admin narrow, /) verified working; PIN=5840. Existing shadow*/useNativeDriver web warnings persist but are cosmetic.",
+  "rca_of_issue": "Root cause per the request: admin console was designed as web-only but Expo Go tried to render it natively -> the desktop-first Slot/PinGate/sidebar layout crashed inside the RN runtime. Fix returns a compact React Native View (safe primitives only: View/Text/Pressable + Linking) BEFORE any admin-only rendering runs, which prevents the native runtime from ever touching admin route content. Verified by code review; the branch is gated purely on Platform.OS so web behavior is byte-identical to iteration_4."
+}
