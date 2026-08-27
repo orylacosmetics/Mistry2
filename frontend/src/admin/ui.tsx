@@ -1,6 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+import { ActivityIndicator, Animated, Image, Modal, Pressable, StyleSheet, Text, View } from "react-native";
+
+import { imageUrl, pickAndUpload } from "@/src/lib/uploads";
 
 export const A = {
   bg: "#F9F8F6",
@@ -201,4 +203,78 @@ export const inputStyles = StyleSheet.create({
     color: A.ink,
     fontSize: 14,
   },
+});
+
+// ---------- Image picker widget ----------
+export function ImagePickerField({
+  value,
+  onChange,
+  scope,
+  label = "Image",
+  testID,
+}: {
+  value?: string | null;
+  onChange: (path: string | null) => void;
+  scope: string;
+  label?: string;
+  testID?: string;
+}) {
+  const [busy, setBusy] = useState(false);
+  const pick = async () => {
+    try {
+      setBusy(true);
+      const res = await pickAndUpload(scope);
+      if (res?.path) {
+        onChange(res.path);
+        showAdminToast("Image uploaded");
+      }
+    } catch (e: any) {
+      showAdminToast(e?.message?.slice(0, 60) || "Upload failed", "err");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const url = imageUrl(value);
+  return (
+    <View style={{ marginBottom: 14 }}>
+      <Text style={inputStyles.label}>{label}</Text>
+      <View style={pickerStyles.row}>
+        <View style={pickerStyles.thumb} testID={`${testID}-preview`}>
+          {url ? (
+            <Image source={{ uri: url }} style={pickerStyles.thumbImg} />
+          ) : (
+            <AdminIcon name="image-outline" size={22} color={A.muted} />
+          )}
+        </View>
+        <View style={{ flex: 1, gap: 8 }}>
+          <Pressable onPress={pick} disabled={busy} style={pickerStyles.pickBtn} testID={`${testID}-upload`}>
+            {busy ? (
+              <ActivityIndicator color={A.green} />
+            ) : (
+              <>
+                <AdminIcon name="cloud-upload-outline" size={14} color={A.green} />
+                <Text style={pickerStyles.pickText}>{value ? "Replace image" : "Upload image"}</Text>
+              </>
+            )}
+          </Pressable>
+          {value ? (
+            <Pressable onPress={() => onChange(null)} style={pickerStyles.removeBtn} testID={`${testID}-remove`}>
+              <AdminIcon name="trash-outline" size={12} color={A.danger} />
+              <Text style={pickerStyles.removeText}>Remove</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      </View>
+    </View>
+  );
+}
+
+const pickerStyles = StyleSheet.create({
+  row: { flexDirection: "row", gap: 12, alignItems: "center" },
+  thumb: { width: 72, height: 72, borderRadius: 14, backgroundColor: A.soft, alignItems: "center", justifyContent: "center", overflow: "hidden" },
+  thumbImg: { width: "100%", height: "100%" },
+  pickBtn: { flexDirection: "row", alignItems: "center", gap: 6, borderWidth: 1, borderColor: A.line, borderRadius: 10, backgroundColor: A.panel, paddingHorizontal: 12, paddingVertical: 10, alignSelf: "flex-start" },
+  pickText: { color: A.green, fontWeight: "800", fontSize: 12 },
+  removeBtn: { flexDirection: "row", alignItems: "center", gap: 4, alignSelf: "flex-start" },
+  removeText: { color: A.danger, fontWeight: "700", fontSize: 11 },
 });

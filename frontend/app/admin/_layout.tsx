@@ -20,9 +20,11 @@ type NavItem = { key: string; label: string; icon: string; path: string };
 
 const NAV: NavItem[] = [
   { key: "dashboard", label: "Dashboard", icon: "grid-outline", path: "/admin" },
-  { key: "orders", label: "Orders", icon: "receipt-outline", path: "/admin/orders" },
-  { key: "vendors", label: "Vendors", icon: "hammer-outline", path: "/admin/vendors" },
+  { key: "categories", label: "Categories", icon: "pricetags-outline", path: "/admin/categories" },
   { key: "catalog", label: "Catalog", icon: "layers-outline", path: "/admin/catalog" },
+  { key: "orders", label: "Orders", icon: "receipt-outline", path: "/admin/orders" },
+  { key: "mistries", label: "Mistries", icon: "person-outline", path: "/admin/mistries" },
+  { key: "vendors", label: "Vendors", icon: "hammer-outline", path: "/admin/vendors" },
   { key: "customers", label: "Customers", icon: "people-outline", path: "/admin/customers" },
 ];
 
